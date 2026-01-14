@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS:GO Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CS:GO Round Predictor</h1>
+            <p class="subtitle">AI predicts round winner</p>
+        </header>
+
+        <div class="stats-container">
+            <div class="stats-box">
+                <h3>Accuracy</h3>
+                <div class="stats-value">{{ "%.1f"|format(accuracy*100) }}%</div>
+                <p>Model performance</p>
+            </div>
+            <div class="stats-box">
+                <h3>Predictions</h3>
+                <div class="stats-value">{{ predictions_made }}</div>
+                <p>Total made</p>
+            </div>
+            <div class="stats-box">
+                <h3>Version</h3>
+                <div class="stats-value">1.0</div>
+                <p>Neural Network</p>
+            </div>
+        </div>
+
+        <div class="input-section">
+            <div class="team-header">
+                <div class="team-icon ct-icon">CT</div>
+                <h2>ENTER ROUND DATA</h2>
+                <div class="team-icon t-icon">T</div>
+            </div>
+
+            <form method="POST" action="/predict">
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label>MAP</label>
+                        <select name="map" required>
+                            <option value="de_dust2">de_dust2</option>
+                            <option value="de_mirage">de_mirage</option>
+                            <option value="de_inferno">de_inferno</option>
+                            <option value="de_nuke">de_nuke</option>
+                            <option value="de_overpass">de_overpass</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>BOMB PLANTED</label>
+                        <select name="bomb_planted" required>
+                            <option value="false">NO</option>
+                            <option value="true">YES</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>TIME LEFT (sec)</label>
+                        <input type="number" name="time_left" value="100" min="0" max="175" step="1" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>CT HEALTH</label>
+                        <input type="number" name="ct_health" value="500" min="0" max="500" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>T HEALTH</label>
+                        <input type="number" name="t_health" value="500" min="0" max="500" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>CT PLAYERS ALIVE</label>
+                        <input type="number" name="ct_players_alive" value="5" min="0" max="5" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>T PLAYERS ALIVE</label>
+                        <input type="number" name="t_players_alive" value="5" min="0" max="5" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>CT MONEY ($)</label>
+                        <input type="number" name="ct_money" value="4000" min="0" max="16000" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>T MONEY ($)</label>
+                        <input type="number" name="t_money" value="4000" min="0" max="16000" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="predict-button">PREDICT WINNER</button>
+            </form>
+        </div>
+
+        {% if prediction %}
+        <div class="result-section">
+            <h2>PREDICTION RESULT</h2>
+            <div class="prediction-result {% if prediction == 'CT' %}ct-win{% else %}t-win{% endif %}">
+                {{ prediction }} WINS
+            </div>
+
+            <div class="confidence-info">
+                <h3>CONFIDENCE: {{ "%.1f"|format(confidence*100) }}%</h3>
+                <div class="confidence-bar">
+                    <div class="confidence-fill {% if prediction == 'CT' %}ct-fill{% else %}t-fill{% endif %}"
+                         style="width: {{ confidence*100 }}%"></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <h4>Key factors:</h4>
+                <ul style="text-align: left; display: inline-block;">
+                    {% for factor in factors %}
+                    <li>{{ factor }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if error %}
+        <div class="result-section" style="border-color: red;">
+            <h3 style="color: red;">Note: {{ error }}</h3>
+        </div>
+        {% endif %}
+
+        <footer>
+            <p>CS:GO AI Predictor | Uses neural network</p>
+        </footer>
+    </div>
+</body>
+</html>
